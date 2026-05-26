@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dify 智能体创建指南 - 整车项目技术挑战查询助手</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #0A1628;
+            --primary-blue: #0F2744;
+            --accent-teal: #00D4AA;
+            --accent-cyan: #00B4D8;
+            --text-primary: #E8F4FC;
+            --text-secondary: #8BAFD4;
+            --text-muted: #5A7B9A;
+            --card-bg: #132743;
+            --border-color: #1E3A5F;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-blue) 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* 导航栏 */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 22, 40, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 72px;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            font-size: 28px;
+        }
+
+        .logo-text {
+            font-family: 'Poppins', 'Helvetica Neue', Arial, sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-teal);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-teal);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero区域 */
+        .hero {
+            min-height: 100vh;
+            padding: 120px 24px 80px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 64px;
+            align-items: center;
+        }
+
+        .hero-title {
+            font-family: 'Poppins', 'Helvetica Neue', Arial, sans-serif;
+            font-size: 48px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 16px;
+        }
+
+        .hero-subtitle {
+            font-size: 24px;
+            color: var(--accent-teal);
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .hero-description {
+            font-size: 16px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 32px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-teal) 0%, var(--accent-cyan) 100%);
+            color: var(--primary-dark);
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 212, 170, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 212, 170, 0.4);
+        }
+
+        .btn-secondary {
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            background: transparent;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-teal);
+            color: var(--accent-teal);
+        }
+
+        .hero-right {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .hero-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .hero-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-teal);
+            box-shadow: 0 12px 30px rgba(0, 212, 170, 0.15);
+        }
+
+        .hero-card .card-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .hero-card h3 {
+            font-family: 'Poppins', 'Helvetica Neue', Arial, sans-serif;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .hero-card p {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* 通用区块样式 */
+        .section-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 24px;
+        }
+
+        .section-header {
+            text-align: left;
+            margin-bottom: 48px;
+        }
+
+        .section-title {
+            font-family: 'Poppins', 'Helvetica Neue', Arial, sans-serif;
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .section-description {
+            font-size: 16px;
+            color: var(--text-secondary);
+        }
+
+        /* 核心概念 */
+        .concept-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .concept-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 32px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .concept-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-teal), var(--accent-cyan));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .concept-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .concept-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent-teal);
+            box-shadow: 0 20px 40px rgba(0, 212, 170, 0.15);
+        }
+
+        .concept-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .concept-card h3 {
+            font-family: 'Poppins', 'Helvetica Neue', Arial, sans-serif;
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+
+        .concept-card p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .concept-analogy {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: rgba(0, 212, 170, 0.1);
+            border-radius: 8px;
+        }
+
+        .analogy-label {
+            font-size: 12px;
+            color: var(--accent-teal);
+            font-weight: 600;
+        }
+
+        .analogy-text {
+            font-size: 13px;
+        }
+
+        /* 操作步骤 */
+        .steps-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .step-card {
+            display: flex;
+            gap: 24px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .step-card:hover {
+            border-color: var(--accent-teal);
+            box-shadow: 0 12px 30px rgba(0, 212, 170, 0.1);
+        }
+
+        .step-number {
+            background: linear-gradient(135deg, var(--accent-teal) 0%, var(--accent-cyan) 100%);
+            color: var(--primary-dark);
+            font-family: 'Poppins', 'Helvetica Neue', Arial, sans-serif;
+            font-size: 48px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 120px;
+            padding: 32px;
+        }
+
+        .step-content {
+            flex: 1;
+            padding: 32px;
+        }
+
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .step-header h3 {
+            font-family: 'Poppins', 'Helvetica Neue', Arial, sans-serif;
+            font-size: 20px;
+        }
+
+        .step-time {
+            background: rgba(0, 212, 170, 0.15);
+            color: var(--accent-teal);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .step-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .step-items {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .step-items li {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .item-number {
+            background: var(--border-color);
+            color: var(--accent-teal);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .step-items li span:last-child {
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .step-items li a {
+            color: var(--accent-teal);
+            text-decoration: none;
+        }
+
+        .step-tip {
+            background: rgba(255, 215, 0, 0.1);
+            border-left: 4px solid #FFD700;
+            padding: 16px;
+            margin-top: 20px;
+            border-radius: 0 8px 8px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .tip-icon {
+            font-size: 20px;
+        }
+
+        .step-tip span:last-child {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .recommended-docs {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(0, 212, 170, 0.05);
+            border-radius: 12px;
+        }
+
+        .recommended-docs h4 {
+            font-size: 14px;
+            color: var(--accent-teal);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .doc-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .doc-tags span {
+            background: var(--border-color);
+            color: var(--text-secondary);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .prompt-example {
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--primary-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+        }
+
+        .prompt-example h4 {
+            font-size: 14px;
+            color: var(--accent-teal);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .prompt-example pre {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+
+        /* 进阶配置 */
+        .advanced-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .advanced-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 32px;
+            transition: all 0.3s ease;
+        }
+
+        .advanced-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-cyan);
+        }
+
+        .advanced-icon {
+            font-size: 40px;
+            margin-bottom: 16px;
+        }
+
+        .advanced-card h3 {
+            font-family: 'Poppins', 'Helvetica Neue', Arial, sans-serif;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .advanced-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .advanced-steps {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .advanced-steps li {
+            font-size: 14px;
+            color: var(--text-secondary);
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .advanced-steps li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 8px;
+            width: 8px;
+            height: 8px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+        }
+
+        /* 部署与使用 */
+        .deployment-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        .deployment-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 28px;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .deployment-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-teal);
+        }
+
+        .deployment-icon {
+            font-size: 36px;
+            margin-bottom: 16px;
+        }
+
+        .deployment-card h3 {
+            font-family: 'Poppins', 'Helvetica Neue', Arial, sans-serif;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .deployment-card p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .usage-examples {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 32px;
+        }
+
+        .usage-examples h3 {
+            font-family: 'Poppins', 'Helvetica Neue', Arial, sans-serif;
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .examples-intro {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .examples-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .example-item {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            padding: 16px;
+            background: var(--primary-dark);
+            border-radius: 12px;
+        }
+
+        .example-icon {
+            font-size: 18px;
+        }
+
+        .example-item span {
+            font-size: 14px;
+        }
+
+        /* 注意事项 */
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .note-card {
+            display: flex;
+            gap: 16px;
+            padding: 24px;
+            background: rgba(255, 0, 0, 0.05);
+            border: 1px solid rgba(255, 0, 0, 0.2);
+            border-radius: 16px;
+        }
+
+        .note-icon {
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+
+        .note-content h4 {
+            font-family: 'Poppins', 'Helvetica Neue', Arial, sans-serif;
+            font-size: 16px;
+            margin-bottom: 6px;
+        }
+
+        .note-content p {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* 后续优化 */
+        .optimization-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .optimization-item {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            padding: 24px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .optimization-item:hover {
+            border-color: var(--accent-teal);
+        }
+
+        .optimization-number {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--accent-teal) 0%, var(--accent-cyan) 100%);
+            color: var(--primary-dark);
+            font-family: 'Poppins', 'Helvetica Neue', Arial, sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .optimization-content h4 {
+            font-family: 'Poppins', 'Helvetica Neue', Arial, sans-serif;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .optimization-content p {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* 页脚 */
+        .footer {
+            background: var(--primary-dark);
+            border-top: 1px solid var(--border-color);
+            padding: 60px 24px;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-content {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .footer-content p {
+            font-size: 15px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 12px;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .footer-bottom span {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1024px) {
+            .hero-content {
+                grid-template-columns: 1fr;
+                gap: 48px;
+            }
+            .hero-right {
+                grid-template-columns: 1fr;
+            }
+            .concept-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .step-card {
+                flex-direction: column;
+            }
+            .step-number {
+                min-width: auto;
+                padding: 20px;
+                justify-content: flex-start;
+            }
+            .advanced-grid {
+                grid-template-columns: 1fr;
+            }
+            .deployment-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .notes-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 32px;
+            }
+            .nav-links {
+                display: none;
+            }
+            .concept-grid {
+                grid-template-columns: 1fr;
+            }
+            .deployment-grid {
+                grid-template-columns: 1fr;
+            }
+            .notes-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <span class="logo-icon">🚀</span>
+                <span class="logo-text">Dify智能体指南</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#overview">核心概念</a></li>
+                <li><a href="#steps">操作步骤</a></li>
+                <li><a href="#advanced">进阶配置</a></li>
+                <li><a href="#deployment">部署使用</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero区域 -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-left">
+                <h1 class="hero-title">Dify 智能体创建指南</h1>
+                <p class="hero-subtitle">整车项目技术挑战查询助手</p>
+                <p class="hero-description">作为中车的整车项目经理，本指南将帮助您一步步创建一个专门用于查询项目技术挑战解决方案的 Dify 智能体。</p>
+                <div class="hero-buttons">
+                    <a href="#steps" class="btn-primary">开始学习</a>
+                    <a href="#overview" class="btn-secondary">了解更多</a>
+                </div>
+            </div>
+            <div class="hero-right">
+                <div class="hero-card">
+                    <div class="card-icon">📚</div>
+                    <h3>知识库管理</h3>
+                    <p>存储项目技术文档、解决方案案例</p>
+                </div>
+                <div class="hero-card">
+                    <div class="card-icon">🤖</div>
+                    <h3>智能体助手</h3>
+                    <p>接收问题，从知识库检索答案</p>
+                </div>
+                <div class="hero-card">
+                    <div class="card-icon">📋</div>
+                    <h3>智能配置</h3>
+                    <p>定义智能体的角色和行为规则</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 核心概念 -->
+    <section id="overview" class="overview">
+        <div class="section-container">
+            <div class="section-header">
+                <h2 class="section-title">核心概念理解</h2>
+                <p class="section-description">深入理解智能体系统的三大核心组件</p>
+            </div>
+            <div class="concept-grid">
+                <div class="concept-card">
+                    <div class="concept-icon">🏛️</div>
+                    <h3>知识库</h3>
+                    <p>存储项目技术文档、解决方案案例</p>
+                    <div class="concept-analogy">
+                        <span class="analogy-label">类比</span>
+                        <span class="analogy-text">企业的"图书馆"</span>
+                    </div>
+                </div>
+                <div class="concept-card">
+                    <div class="concept-icon">👨‍💼</div>
+                    <h3>智能体/聊天助手</h3>
+                    <p>接收问题，从知识库检索答案</p>
+                    <div class="concept-analogy">
+                        <span class="analogy-label">类比</span>
+                        <span class="analogy-text">"图书管理员"</span>
+                    </div>
+                </div>
+                <div class="concept-card">
+                    <div class="concept-icon">📖</div>
+                    <h3>System Prompt</h3>
+                    <p>定义智能体的角色和行为规则</p>
+                    <div class="concept-analogy">
+                        <span class="analogy-label">类比</span>
+                        <span class="analogy-text">"工作手册"</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 操作步骤 -->
+    <section id="steps" class="steps">
+        <div class="section-container">
+            <div class="section-header">
+                <h2 class="section-title">操作步骤</h2>
+                <p class="section-description">五个阶段循序渐进，轻松完成智能体创建</p>
+            </div>
+            <div class="steps-wrapper">
+                <!-- 阶段一：准备环境 -->
+                <div class="step-card">
+                    <div class="step-number">01</div>
+                    <div class="step-content">
+                        <div class="step-header">
+                            <h3>阶段一：准备环境</h3>
+                            <span class="step-time">5分钟</span>
+                        </div>
+                        <p class="step-description">快速完成Dify平台的注册与登录</p>
+                        <ul class="step-items">
+                            <li>
+                                <span class="item-number">1</span>
+                                <span>访问 Dify：打开浏览器访问 <a href="https://dify.ai" target="_blank">https://dify.ai</a></span>
+                            </li>
+                            <li>
+                                <span class="item-number">2</span>
+                                <span>注册账号：点击右上角「Sign Up」，用邮箱注册或 GitHub/Google 登录</span>
+                            </li>
+                            <li>
+                                <span class="item-number">3</span>
+                                <span>进入控制台：登录后自动进入工作区</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 阶段二：配置大模型 -->
+                <div class="step-card">
+                    <div class="step-number">02</div>
+                    <div class="step-content">
+                        <div class="step-header">
+                            <h3>阶段二：配置大模型</h3>
+                            <span class="step-time">10分钟</span>
+                        </div>
+                        <p class="step-description">智能体需要连接大模型才能工作</p>
+                        <ul class="step-items">
+                            <li>
+                                <span class="item-number">1</span>
+                                <span>点击左侧菜单「设置」→「模型供应商」</span>
+                            </li>
+                            <li>
+                                <span class="item-number">2</span>
+                                <span>点击「添加供应商」，选择您的模型（推荐 OpenAI 或国内模型如 DeepSeek）</span>
+                            </li>
+                            <li>
+                                <span class="item-number">3</span>
+                                <span>填入 API Key（从对应平台获取），点击「保存」</span>
+                            </li>
+                        </ul>
+                        <div class="step-tip">
+                            <span class="tip-icon">💡</span>
+                            <span>提示：如果公司有私有化部署的模型，选择「Ollama」或「自定义 API」</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 阶段三：创建知识库 -->
+                <div class="step-card">
+                    <div class="step-number">03</div>
+                    <div class="step-content">
+                        <div class="step-header">
+                            <h3>阶段三：创建知识库</h3>
+                            <span class="step-time">30分钟</span>
+                        </div>
+                        <p class="step-description">这是最核心的步骤，需要上传您项目的技术文档</p>
+                        <ul class="step-items">
+                            <li>
+                                <span class="item-number">1</span>
+                                <span>点击左侧菜单「知识库」→「创建知识库」</span>
+                            </li>
+                            <li>
+                                <span class="item-number">2</span>
+                                <span>填写基本信息：名称、描述、Embedding模型</span>
+                            </li>
+                            <li>
+                                <span class="item-number">3</span>
+                                <span>上传文档：支持 PDF、Word、Markdown、TXT 格式</span>
+                            </li>
+                            <li>
+                                <span class="item-number">4</span>
+                                <span>配置分块策略：推荐「自动分块」，Chunk Size 200-500 tokens</span>
+                            </li>
+                            <li>
+                                <span class="item-number">5</span>
+                                <span>等待向量化完成：上传后系统自动处理</span>
+                            </li>
+                        </ul>
+                        <div class="recommended-docs">
+                            <h4>推荐文档类型：</h4>
+                            <div class="doc-tags">
+                                <span>项目技术报告</span>
+                                <span>问题解决记录</span>
+                                <span>技术方案文档</span>
+                                <span>会议纪要</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 阶段四：创建智能体 -->
+                <div class="step-card">
+                    <div class="step-number">04</div>
+                    <div class="step-content">
+                        <div class="step-header">
+                            <h3>阶段四：创建智能体</h3>
+                            <span class="step-time">20分钟</span>
+                        </div>
+                        <p class="step-description">创建一个聊天助手来查询知识库</p>
+                        <ul class="step-items">
+                            <li>
+                                <span class="item-number">1</span>
+                                <span>点击左侧菜单「应用」→「创建应用」→ 选择「聊天助手（高级）」</span>
+                            </li>
+                            <li>
+                                <span class="item-number">2</span>
+                                <span>填写基本信息：名称、描述</span>
+                            </li>
+                            <li>
+                                <span class="item-number">3</span>
+                                <span>配置 System Prompt（关键！）</span>
+                            </li>
+                            <li>
+                                <span class="item-number">4</span>
+                                <span>关联知识库：设置检索优先级为「优先知识库」</span>
+                            </li>
+                            <li>
+                                <span class="item-number">5</span>
+                                <span>保存应用</span>
+                            </li>
+                        </ul>
+                        <div class="prompt-example">
+                            <h4>System Prompt 示例：</h4>
+                            <pre>你是中车XX项目的技术顾问，负责解答项目中的技术挑战及解决方案。
+请遵守以下规则：
+1. 优先从关联的知识库中获取答案
+2. 回答必须引用知识库中的具体内容
+3. 如果知识库没有相关信息，明确告知用户
+4. 回答要详细，包括问题背景、解决方案、实施步骤和效果
+5. 使用专业但易懂的语言</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 阶段五：测试智能体 -->
+                <div class="step-card">
+                    <div class="step-number">05</div>
+                    <div class="step-content">
+                        <div class="step-header">
+                            <h3>阶段五：测试智能体</h3>
+                            <span class="step-time">15分钟</span>
+                        </div>
+                        <p class="step-description">验证智能体的回答准确性和效果</p>
+                        <ul class="step-items">
+                            <li>
+                                <span class="item-number">1</span>
+                                <span>点击应用详情页的「测试对话」</span>
+                            </li>
+                            <li>
+                                <span class="item-number">2</span>
+                                <span>输入测试问题，检查回答是否准确引用知识库内容</span>
+                            </li>
+                            <li>
+                                <span class="item-number">3</span>
+                                <span>如果回答不准确，调整检索参数或优化文档结构</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 进阶配置 -->
+    <section id="advanced" class="advanced">
+        <div class="section-container">
+            <div class="section-header">
+                <h2 class="section-title">进阶配置</h2>
+                <p class="section-description">根据业务需求扩展智能体能力</p>
+            </div>
+            <div class="advanced-grid">
+                <div class="advanced-card">
+                    <div class="advanced-icon">🔍</div>
+                    <h3>添加工具调用</h3>
+                    <p class="advanced-desc">如果需要智能体能够联网搜索最新技术资料</p>
+                    <ul class="advanced-steps">
+                        <li>在应用配置中，进入「工具」→「添加工具」</li>
+                        <li>选择「搜索引擎」，配置搜索 API（如 Bing Search）</li>
+                    </ul>
+                </div>
+                <div class="advanced-card">
+                    <div class="advanced-icon">🔄</div>
+                    <h3>创建工作流</h3>
+                    <p class="advanced-desc">如果需要更复杂的逻辑（如多步骤查询、条件分支）</p>
+                    <ul class="advanced-steps">
+                        <li>点击左侧菜单「工作流」→「创建工作流」</li>
+                        <li>拖拽节点构建流程：用户提问 → 知识库检索 → LLM 总结 → 返回答案</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 部署与使用 -->
+    <section id="deployment" class="deployment">
+        <div class="section-container">
+            <div class="section-header">
+                <h2 class="section-title">部署与使用</h2>
+                <p class="section-description">多种发布方式，灵活集成到企业系统</p>
+            </div>
+            <div class="deployment-grid">
+                <div class="deployment-card">
+                    <div class="deployment-icon">🌐</div>
+                    <h3>Web 访问</h3>
+                    <p>在应用详情页，点击「分享」→「获取 Web 链接」</p>
+                </div>
+                <div class="deployment-card">
+                    <div class="deployment-icon">🔌</div>
+                    <h3>API 集成</h3>
+                    <p>获取 API Key，集成到企业内部系统</p>
+                </div>
+                <div class="deployment-card">
+                    <div class="deployment-icon">📦</div>
+                    <h3>嵌入系统</h3>
+                    <p>生成 iframe 代码，嵌入到 PMS 或 OA 系统</p>
+                </div>
+            </div>
+            <div class="usage-examples">
+                <h3>使用示例</h3>
+                <p class="examples-intro">项目经理可以这样提问：</p>
+                <div class="examples-list">
+                    <div class="example-item">
+                        <span class="example-icon">💬</span>
+                        <span>"在CRH380项目中，牵引系统过热问题是如何解决的？"</span>
+                    </div>
+                    <div class="example-item">
+                        <span class="example-icon">💬</span>
+                        <span>"请提供XX车型转向架异响问题的解决方案"</span>
+                    </div>
+                    <div class="example-item">
+                        <span class="example-icon">💬</span>
+                        <span>"2024年Q3遇到的信号系统兼容性问题处理流程是什么？"</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 注意事项 -->
+    <section class="notes">
+        <div class="section-container">
+            <div class="section-header">
+                <h2 class="section-title">注意事项</h2>
+            </div>
+            <div class="notes-grid">
+                <div class="note-card">
+                    <span class="note-icon">⚠️</span>
+                    <div class="note-content">
+                        <h4>数据安全</h4>
+                        <p>如果文档包含敏感信息，建议使用私有化部署版本</p>
+                    </div>
+                </div>
+                <div class="note-card">
+                    <span class="note-icon">⚠️</span>
+                    <div class="note-content">
+                        <h4>文档质量</h4>
+                        <p>文档越详细、结构越清晰，智能体回答越准确</p>
+                    </div>
+                </div>
+                <div class="note-card">
+                    <span class="note-icon">⚠️</span>
+                    <div class="note-content">
+                        <h4>定期更新</h4>
+                        <p>随着项目进展，持续上传新的技术文档</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 后续优化 -->
+    <section class="optimization">
+        <div class="section-container">
+            <div class="section-header">
+                <h2 class="section-title">后续优化</h2>
+            </div>
+            <div class="optimization-list">
+                <div class="optimization-item">
+                    <span class="optimization-number">1</span>
+                    <div class="optimization-content">
+                        <h4>监控问答效果</h4>
+                        <p>关注「命中率」（>80%为优秀）和「无答案率」（<15%）</p>
+                    </div>
+                </div>
+                <div class="optimization-item">
+                    <span class="optimization-number">2</span>
+                    <div class="optimization-content">
+                        <h4>持续补充文档</h4>
+                        <p>根据用户反馈，补充缺失的技术资料</p>
+                    </div>
+                </div>
+                <div class="optimization-item">
+                    <span class="optimization-number">3</span>
+                    <div class="optimization-content">
+                        <h4>优化提示词</h4>
+                        <p>根据实际使用情况调整 System Prompt</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <p>通过以上步骤，您就创建了一个专门用于查询项目技术挑战解决方案的智能体。</p>
+                <p>如果需要更详细的某个步骤说明，请随时咨询。</p>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2024 中车全球AI和大数据应用 | Dify智能体创建指南</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.style.background = 'rgba(10, 22, 40, 0.98)';
+            } else {
+                navbar.style.background = 'rgba(10, 22, 40, 0.95)';
+            }
+        });
+    </script>
+</body>
+</html>
